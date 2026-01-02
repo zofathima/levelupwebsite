@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level Up Soccer</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- ENABLE EFFECT TOGGLE -->
+  <label id="cursorToggleLabel">
+    <input type="checkbox" id="enableCursor"> Enable Effect
+  </label>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="logo">LEVEL UP SOCCER</div>
+
+    <ul class="nav-links">
+      <li><a href="#home">Home</a></li>
+
+      <!-- Programs dropdown -->
+      <li class="dropdown">
+        <a href="#">Programs</a>
+        <ul class="dropdown-menu">
+          <li><a href="#">Winter Program</a></li>
+          <li><a href="#">Spring Season</a></li>
+          <li><a href="#">Fall Season</a></li>
+          <li><a href="#">Competitive Program</a></li>
+          <li><a href="#">Academy of Excellence</a></li>
+        </ul>
+      </li>
+
+      <!-- Club dropdown -->
+      <li class="dropdown">
+        <a href="#">Club</a>
+        <ul class="dropdown-menu">
+          <li><a href="#">Coaches Corner</a></li>
+          <li><a href="#">Schedules</a></li>
+          <li><a href="#">FAQs</a></li>
+          <li><a href="#">Game Highlights</a></li>
+          <li><a href="#">Shop</a></li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+
+ <!-- HERO SECTION -->
+<section class="hero" id="home">
+  <div class="hero-content">
+    <h1 class="logo-title">
+      LEVEL
+      <span id="soccerBall">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/d/d3/Soccerball.svg">
+      </span>
+      P
+    </h1>
+
+    <p>Fun, professional, and skill-building soccer coaching for kids.</p>
+    <a href="#programs" class="hero-btn">Explore Programs</a>
+  </div>
+</section>
+
+<!-- PROGRAMS SECTION -->
+<section class="programs" id="programs">
+  <h2>Our Programs</h2>
+  <div class="program-cards">
+    <div class="card">
+      <h3>Winter Program</h3>
+      <p>Fun indoor training for all ages.</p>
+    </div>
+    <div class="card">
+      <h3>Spring Season</h3>
+      <p>Outdoor soccer with skill focus.</p>
+    </div>
+    <div class="card">
+      <h3>Fall Season</h3>
+      <p>Advanced team training & competitions.</p>
+    </div>
+    <div class="card">
+      <h3>Competitive Program</h3>
+      <p>Elite coaching for aspiring players.</p>
+    </div>
+    <div class="card">
+      <h3>Academy of Excellence</h3>
+      <p>Full-season professional development.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CLUB SECTION -->
+<section class="club">
+  <h2>Club</h2>
+  <div class="club-items">
+    <div class="club-item">
+      <h3>Coaches Corner</h3>
+    </div>
+    <div class="club-item">
+      <h3>Schedules</h3>
+    </div>
+    <div class="club-item">
+      <h3>FAQs</h3>
+    </div>
+    <div class="club-item">
+      <h3>Game Highlights</h3>
+    </div>
+    <div class="club-item">
+      <h3>Shop</h3>
+    </div>
+  </div>
+</section>
+
+<!-- BALL SCROLL ANIMATION SCRIPT -->
+<script>
+const ball = document.getElementById("soccerBall");
+
+// Lock scrolling at start
+document.body.style.overflow = "hidden";
+
+let progress = 0;
+const maxProgress = 500;
+
+let startX = -300;
+let startY = -180;
+
+let endX = 0;
+let endY = 0;
+
+function animateBall() {
+  let t = Math.min(progress / maxProgress, 1);
+
+  let curveStrength = 250;
+  let curveY = curveStrength * ((t - 0.5) ** 2 - 0.25);
+
+  let x = startX + (endX - startX) * t;
+  let y = startY + (endY - startY) * t + curveY;
+
+  ball.style.transform = `translate(${x}px, ${y}px)`;
+
+  if (t >= 1) {
+    ball.classList.add("spin");
+    document.body.style.overflow = "auto";
+    window.removeEventListener("wheel", onScroll);
+    window.removeEventListener("touchmove", onTouch);
+  }
+}
+
+function onScroll(e) {
+  progress += e.deltaY * 0.6;
+  if (progress < 0) progress = 0;
+  animateBall();
+  e.preventDefault();
+}
+
+let lastTouchY = 0;
+function onTouch(e) {
+  let currentY = e.touches[0].clientY;
+  let delta = lastTouchY - currentY;
+  lastTouchY = currentY;
+  progress += delta * 2;
+  if (progress < 0) progress = 0;
+  animateBall();
+  e.preventDefault();
+}
+
+window.addEventListener("wheel", onScroll, { passive: false });
+window.addEventListener("touchstart", e => lastTouchY = e.touches[0].clientY);
+window.addEventListener("touchmove", onTouch, { passive: false });
+
+animateBall();
+</script>
+
+<!-- FLUID CURSOR -->
+<canvas id="fluidCursor"></canvas>
+<script>
+const canvas = document.getElementById("fluidCursor");
+const ctx = canvas.getContext("2d");
+let width = canvas.width = window.innerWidth;
+let height = canvas.height = window.innerHeight;
+
+// Toggle enable effect
+let enabled = false;
+const toggle = document.getElementById("enableCursor");
+canvas.style.display = "none";
+
+toggle.addEventListener("change", (e) => {
+  enabled = e.target.checked;
+  canvas.style.display = enabled ? "block" : "none";
+});
+
+// Resize
+window.addEventListener("resize", () => {
+  width = canvas.width = window.innerWidth;
+  height = canvas.height = window.innerHeight;
+});
+
+// Fluid cursor points
+const POINTS = 30;
+const points = [];
+for (let i = 0; i < POINTS; i++) {
+  points.push({ x: width/2, y: height/2, vx: 0, vy: 0 });
+}
+
+const mouse = { x: width/2, y: height/2 };
+document.addEventListener("mousemove", e => {
+  mouse.x = e.clientX;
+  mouse.y = e.clientY;
+});
+
+// Linear interpolation
+function lerp(a, b, t) { return a + (b - a) * t; }
+
+function draw() {
+  if (!enabled) {
+    requestAnimationFrame(draw);
+    return;
+  }
+
+  ctx.clearRect(0, 0, width, height);
+
+  let prevX = mouse.x;
+  let prevY = mouse.y;
+
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i];
+    p.vx += (prevX - p.x) * 0.18;
+    p.vy += (prevY - p.y) * 0.18;
+    p.vx *= 0.7;
+    p.vy *= 0.7;
+    p.x += p.vx;
+    p.y += p.vy;
+    prevX = p.x;
+    prevY = p.y;
+  }
+
+  // Smooth shape
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  for (let i = 1; i < points.length; i++) {
+    const p = points[i];
+    const prev = points[i-1];
+    const cx = (prev.x + p.x)/2;
+    const cy = (prev.y + p.y)/2;
+    ctx.quadraticCurveTo(prev.x, prev.y, cx, cy);
+  }
+  ctx.quadraticCurveTo(points[points.length-1].x, points[points.length-1].y, points[0].x, points[0].y);
+
+  // Gradient in shades of blue
+  const grad = ctx.createLinearGradient(0, 0, width, height);
+  grad.addColorStop(0, "rgba(0,50,150,0.6)");
+  grad.addColorStop(0.5, "rgba(0,120,220,0.5)");
+  grad.addColorStop(1, "rgba(50,180,255,0.4)");
+
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  requestAnimationFrame(draw);
+}
+
+draw();
+</script>
+
+</body>
+</html>
